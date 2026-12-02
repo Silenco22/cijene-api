@@ -112,27 +112,21 @@ class TrgovinaKrkCrawler(BaseCrawler):
     ]
 
     def iter_stores(self, date: datetime.date) -> Generator[Store, None, None]:
-        """
-        Yield the stores with a price list for the date, one at a time.
-
-        Fork change (2026-11-28): a generator. Since 2026-11-11 the index lists
-        ~750 stores we crawl (2.9M price rows on 2026-11-27), not 14. The index
-        list keeps each Store, so a copy carries the products.
-        """
+        """Yield the stores one at a time, each with its products."""
         try:
             # Get the index page
             content = self.fetch_text(self.INDEX_URL)
             soup = BeautifulSoup(content, "html.parser")
 
+            # The stores from the index have no items: a yielded store is a
+            # copy, so the index list does not keep its products in memory.
             for store, csv_url in self._parse_index(soup, date):
                 logger.info(f"Processing store {store.store_id}: {store.name}")
 
                 # Download and process CSV
-                products = self._process_csv_file(csv_url)
-
-                logger.info(f"Retrieved {len(products)} products from {store.store_id}")
-
-                yield store.model_copy(update={"items": products})
+                items = self._process_csv_file(csv_url)
+                logger.info(f"Retrieved {len(items)} products from {store.store_id}")
+                yield store.model_copy(update={"items": items})
 
         except Exception as e:
             logger.error(f"Error getting products: {str(e)}")

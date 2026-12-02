@@ -49,7 +49,7 @@ CHAIN_TIMEOUT = 3 * 3600
 # (stores, products, prices) from a known-good run. Update by hand when a
 # chain opens or closes stores. Every chain in CRAWLERS needs an entry.
 EXPECTED: dict[str, tuple[int, int, int]] = {
-    "studenac": (1365, 38_253, 4_850_101),
+    "studenac": (1049, 36_946, 3_955_692),
     "spar": (144, 43_680, 1_939_264),
     "konzum": (573, 50_210, 5_281_672),
     "plodine": (154, 77_819, 6_196_694),
@@ -59,7 +59,7 @@ EXPECTED: dict[str, tuple[int, int, int]] = {
     "eurospin": (45, 4_082, 246_873),
     "dm": (1, 21_829, 21_829),
     "ktc": (35, 46_914, 606_435),
-    "metro": (10, 13_640, 97_491),
+    "metro": (10, 19_568, 128_874),
     "trgocentar": (95, 80_279, 420_820),
     "zabac": (2, 2_033, 4_066),
     "vrutak": (9, 17_087, 76_778),
@@ -83,6 +83,7 @@ EXPECTED: dict[str, tuple[int, int, int]] = {
     "zoocity": (66, 8_202, 316_453),
     "petcentar": (28, 17_269, 483_532),
     "inovine": (193, 9_662, 1_296_701),
+    "tisak": (557, 11_083, 2_102_857),
 }
 
 # Crawler processes run from here, so `-m crawler.cli.crawl` resolves.

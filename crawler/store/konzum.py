@@ -293,7 +293,7 @@ class KonzumCrawler(BaseCrawler):
 
     def iter_stores(self, date: datetime.date) -> Generator[Store, None, None]:
         """
-        Main method to fetch and parse all store, product and price info.
+        Fetch Konzum's price lists and yield the stores one at a time.
 
         Walks the index once, then sweeps the price lists that came back empty
         in further rounds. Roughly half of Konzum's price lists fail per pass,
@@ -304,19 +304,18 @@ class KonzumCrawler(BaseCrawler):
             date: The date to search for in the price list.
 
         Yields:
-            Store objects with their products, each as its price list comes in.
+            Store objects, each with its products.
 
         Raises:
-            ValueError: If no price list is found for the given date.
-
-        Fork change (2026-10-08): a generator (1.8M rows per day since
-        NN 101/2026). `pending` keeps each Store until the round ends, so a
-        copy carries the products and is the only reference to them.
+            CrawlerBlocked: Upstream refused the index requests.
+            ValueError: Not one index page could be read.
         """
 
         csv_links = self.get_index(date)
         collected = 0
 
+        # The stores in the queue have no items: a yielded store is a copy, so
+        # the queue does not keep its products in memory.
         pending: list[tuple[str, Store]] = []
         for url in csv_links:
             try:
