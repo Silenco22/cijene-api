@@ -33,6 +33,12 @@ class LidlCrawler(BaseCrawler):
     # Matches the date embedded in CSV filenames, e.g. "..._16.07.2026_7.15h.csv"
     CSV_DATE_PATTERN = re.compile(r"_(\d{1,2})\.(\d{1,2})\.(\d{4})_")
 
+    # Fork change: since 2026-12-02 the names follow NN 132/2026-1584, with the
+    # OIB first and the date as YYYYMMDD_HHMM, e.g. "66089976432_Supermarket_
+    # 274_Ulica benkovačke bojne_1A_23420_Benkovac_cjenik robe_1_20261202_0715.csv".
+    # Store numbers, addresses, ZIP codes and cities are the same as before.
+    CSV_COMPACT_DATE_PATTERN = re.compile(r"_(\d{4})(\d{2})(\d{2})_\d{4}\.csv$")
+
     ANCHOR_PRICE_COLUMN = "Sidrena_cijena_na_02.05.2025"
     ANCHOR_PRICE_DATE = datetime.date(2025, 5, 2)
 
@@ -106,7 +112,8 @@ class LidlCrawler(BaseCrawler):
     ]
 
     ADDRESS_PATTERN = re.compile(
-        r"^(Supermarket)\s+"  # 'Supermarket'
+        r"^(?:\d+_)?"  # OIB, since 2026-12-02
+        r"(Supermarket)[\s_]+"  # 'Supermarket', then a space ('_' since 2026-12-02)
         r"(\d+)_+"  # store number (digits)
         r"([\w._\s-]+?)_+"  # address (lazy match, allows spaces, underscores, dots)
         r"(\d{5})_+"  # ZIP code (5 digits)
@@ -208,9 +215,13 @@ class LidlCrawler(BaseCrawler):
     def date_from_csv_filename(self, filename: str) -> Optional[datetime.date]:
         """Extract the date embedded in a CSV filename, if present."""
         m = self.CSV_DATE_PATTERN.search(filename)
-        if not m:
-            return None
-        day, month, year = (int(g) for g in m.groups())
+        if m:
+            day, month, year = (int(g) for g in m.groups())
+        else:
+            m = self.CSV_COMPACT_DATE_PATTERN.search(filename)
+            if not m:
+                return None
+            year, month, day = (int(g) for g in m.groups())
         try:
             return datetime.date(year, month, day)
         except ValueError:
