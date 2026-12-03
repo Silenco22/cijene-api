@@ -2,6 +2,7 @@ import datetime
 import logging
 import os
 from typing import List
+from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
@@ -16,8 +17,10 @@ class EurospinCrawler(BaseCrawler):
     """Crawler for Eurospin store prices."""
 
     CHAIN = "eurospin"
-    BASE_URL = "https://www.eurospin.hr"
-    INDEX_URL = f"{BASE_URL}/cjenik/"
+    # Fork change: on 2026-12-03 www.eurospin.hr/cjenik/ started redirecting
+    # (301) to the Croatian section of eurospin.com.
+    BASE_URL = "https://www.eurospin.com"
+    INDEX_URL = f"{BASE_URL}/hr-hr/cjenik/"
 
     # Mapping for price fields
     PRICE_MAP = {
@@ -106,13 +109,13 @@ class EurospinCrawler(BaseCrawler):
         soup = BeautifulSoup(content, "html.parser")
         urls = []
 
-        csv_options = soup.select("option[value$='.zip']")
-        for option in csv_options:
-            href = str(option.get("value"))
-            if href.startswith(("http://", "https://")):
-                urls.append(href)
-            else:
-                urls.append(f"{self.BASE_URL}{href}")
+        # The old site listed the ZIPs as <option value="…">. Since 2026-12-03
+        # (fork change) they are links, <a class="documents-select__link"
+        # href="/content/dam/eurospin/croatia/price-lists/cjenik_02.12.2026-7.30.zip">.
+        hrefs = [option.get("value") for option in soup.select("option[value$='.zip']")]
+        hrefs += [link.get("href") for link in soup.select("a[href$='.zip']")]
+        for href in hrefs:
+            urls.append(urljoin(self.INDEX_URL, str(href)))
 
         return list(set(urls))
 
@@ -181,7 +184,15 @@ class EurospinCrawler(BaseCrawler):
             List of Product objects
         """
         try:
-            return self.parse_csv(content.decode("windows-1250"), delimiter=";")
+            # Fork change (2026-12-03): rulebook NN 132/2026-1584 asks for
+            # UTF-8, which Branka and KTC switched to on 2026-12-02. Read as
+            # windows-1250, a UTF-8 file would garble the "Š" headers instead
+            # of failing. A windows-1250 file with diacritics is not valid UTF-8.
+            try:
+                text = content.decode("utf-8-sig")
+            except UnicodeDecodeError:
+                text = content.decode("windows-1250")
+            return self.parse_csv(text, delimiter=";")
         except Exception as e:
             logger.error(f"Failed to get store prices: {e}", exc_info=True)
             return []
