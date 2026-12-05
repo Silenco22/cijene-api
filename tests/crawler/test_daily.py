@@ -37,7 +37,7 @@ sys.exit(exit_code)
 def write_chain(chain_dir: Path, stores: int, products: int, prices: int) -> None:
     chain_dir.mkdir(parents=True)
     for name, n in (("stores", stores), ("products", products), ("prices", prices)):
-        (chain_dir / f"{name}.csv").write_text("header\r\n" + "row\r\n" * n)
+        (chain_dir / f"{name}.csv").write_bytes(b"header\r\n" + b"row\r\n" * n)
 
 
 def set_mtime(path: Path, seconds_ago: int) -> None:
@@ -100,11 +100,11 @@ def test_count_rows(tmp_path: Path):
     "counts, complete",
     [
         (Counts(10, 100, 1000), True),
-        (Counts(9, 90, 900), True),
+        (Counts(10, 95, 950), True),
         (Counts(20, 200, 2000), True),
-        (Counts(8, 100, 1000), False),
-        (Counts(10, 89, 1000), False),
-        (Counts(10, 100, 899), False),
+        (Counts(9, 100, 1000), False),
+        (Counts(10, 94, 1000), False),
+        (Counts(10, 100, 949), False),
         (None, False),
     ],
 )
