@@ -85,6 +85,9 @@ EXPECTED: dict[str, tuple[int, int, int]] = {
     "petcentar": (28, 17_269, 483_532),
     "inovine": (193, 9_662, 1_296_701),
     "tisak": (557, 11_083, 2_102_857),
+    "ina": (392, 2_353, 850_235),
+    "petrol": (202, 4_201, 384_774),
+    "mueller": (95, 135_841, 3_396_785),
 }
 
 # Crawler processes run from here, so `-m crawler.cli.crawl` resolves.
@@ -450,7 +453,7 @@ def format_attempt(attempt: Attempt | None) -> str:
 def format_table(
     day: date, status: dict[str, dict], attempts: dict[str, Attempt]
 ) -> str:
-    widths = {"stores": 16, "products": 18, "prices": 22}
+    widths = {"stores": 16, "products": 20, "prices": 22}
     header = f"{'chain':<18}" + "".join(f"{f:>{w}}" for f, w in widths.items())
     lines = [
         f"Status for {day:%Y-%m-%d} (complete: each count >= {THRESHOLD:.0%})",
