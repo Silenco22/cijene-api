@@ -8,6 +8,7 @@ from typing import List
 
 from crawler.store.base import CrawlerBlocked
 from crawler.store.bipa import BipaCrawler
+from crawler.store.boskovic import BoskovicCrawler
 from crawler.store.boso import BosoCrawler
 from crawler.store.branka import BrankaCrawler
 from crawler.store.brodokomerc import BrodokomercCrawler
@@ -32,11 +33,14 @@ from crawler.store.petcentar import PetCentarCrawler
 from crawler.store.pivac import PivacCrawler
 from crawler.store.plodine import PlodineCrawler
 from crawler.store.ribola import RibolaCrawler
+from crawler.store.robin import RobinCrawler
 from crawler.store.roto import RotoCrawler
+from crawler.store.shell import ShellCrawler
 from crawler.store.spar import SparCrawler
 from crawler.store.stanic import StanicCrawler
 from crawler.store.stridon import StridonCrawler
 from crawler.store.studenac import StudenacCrawler
+from crawler.store.tifon import TifonCrawler
 from crawler.store.tisak import TisakCrawler
 from crawler.store.ina import InaCrawler
 from crawler.store.petrol import PetrolCrawler
@@ -88,6 +92,10 @@ CRAWLERS = {
     InaCrawler.CHAIN: InaCrawler,
     PetrolCrawler.CHAIN: PetrolCrawler,
     MuellerCrawler.CHAIN: MuellerCrawler,
+    TifonCrawler.CHAIN: TifonCrawler,
+    ShellCrawler.CHAIN: ShellCrawler,
+    BoskovicCrawler.CHAIN: BoskovicCrawler,
+    RobinCrawler.CHAIN: RobinCrawler,
 }
 
 
