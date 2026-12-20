@@ -6,6 +6,7 @@ from pathlib import Path
 from time import time
 from typing import List
 
+from crawler.store.bakmaz import BakmazCrawler
 from crawler.store.base import CrawlerBlocked
 from crawler.store.bipa import BipaCrawler
 from crawler.store.boskovic import BoskovicCrawler
@@ -13,6 +14,7 @@ from crawler.store.boso import BosoCrawler
 from crawler.store.branka import BrankaCrawler
 from crawler.store.brodokomerc import BrodokomercCrawler
 from crawler.store.bure import BureCrawler
+from crawler.store.djelo import DjeloCrawler
 from crawler.store.djelo_vodice import DjeloVodiceCrawler
 from crawler.store.dm import DmCrawler
 from crawler.store.dukat import DukatCrawler
@@ -96,6 +98,8 @@ CRAWLERS = {
     ShellCrawler.CHAIN: ShellCrawler,
     BoskovicCrawler.CHAIN: BoskovicCrawler,
     RobinCrawler.CHAIN: RobinCrawler,
+    BakmazCrawler.CHAIN: BakmazCrawler,
+    DjeloCrawler.CHAIN: DjeloCrawler,
 }
 
 
