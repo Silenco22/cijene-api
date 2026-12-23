@@ -69,7 +69,7 @@ class DukatCrawler(BaseCrawler):
     ]
 
     LINK_PATTERN = re.compile(
-        r"/media/\d+/trgovina-[^\"'<>\s]+\.csv",
+        r"/media/[^/\"'<>\s]+/trgovina-[^\"'<>\s]+\.csv",
         re.IGNORECASE,
     )
 
